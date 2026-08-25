@@ -134,6 +134,7 @@
   .type-badge.tr{background:var(--t-tr-soft);color:var(--t-tr);}
   .type-badge.series{background:var(--t-series-soft);color:var(--t-series);} .type-badge.movie{background:var(--t-movie-soft);color:var(--t-movie);}
   .card-title{font-family:'Unbounded',system-ui,sans-serif;font-weight:700;font-size:1.05rem;line-height:1.3;}
+  .card-genre{color:var(--accent);font-size:.76rem;font-weight:700;margin:0;letter-spacing:.02em;}
   .card-note{color:var(--ink-muted);font-size:.86rem;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
 
   .meta{display:flex;align-items:baseline;gap:8px;background:var(--surface-2);border-radius:var(--radius-sm);padding:8px 11px;}
@@ -252,12 +253,12 @@
 
   // ---- Supabase row <-> entry mapping ----
   function fromRow(r){
-    return {id:r.id, title:r.title, type:r.type, section:r.section, note:r.note||'',
+    return {id:r.id, title:r.title, type:r.type, section:r.section, note:r.note||'', genre:r.genre||'',
       episode:r.episode||'', dropReason:r.drop_reason||'', rating:r.rating, review:r.review||'',
       createdAt:r.created_at, updatedAt:r.updated_at};
   }
   function toRow(e){
-    return {title:e.title, type:e.type, section:e.section, note:e.note||'',
+    return {title:e.title, type:e.type, section:e.section, note:e.note||'', genre:e.genre||'',
       episode:e.episode||'', drop_reason:e.dropReason||'', rating:e.rating||null, review:e.review||''};
   }
 
@@ -288,7 +289,7 @@
     btn.disabled = true; btn.textContent = 'Добавляю…';
     try{
       var created = await dbInsert({
-        title:n.title, type:n.country, section:'reco', note:n.synopsis||'',
+        title:n.title, type:n.country, section:'reco', note:n.synopsis||'', genre:(n.genres||[]).join(', '),
         episode:'', dropReason:'', rating:null, review:''
       });
       entries.unshift(created);
@@ -376,6 +377,7 @@
     return '<div class="card" data-id="' + e.id + '">' +
       '<div class="card-top"><span class="type-badge ' + t.id + '">' + esc(t.label) + '</span></div>' +
       '<h3 class="card-title">' + esc(e.title) + '</h3>' +
+      (e.genre ? '<p class="card-genre">' + esc(e.genre) + '</p>' : '') +
       (e.note ? '<p class="card-note">' + esc(e.note) + '</p>' : '') +
       metaBlockHTML(e) +
       '<div class="card-actions">' + actions + '</div>' +
@@ -468,6 +470,7 @@
           '<h2>' + (modal.mode==='add' ? 'Буду смотреть' : 'Изменить запись') + '</h2>' +
           '<label>Название<input id="f-title" type="text" value="' + esc(modal.title) + '" placeholder="Название дорамы или фильма"></label>' +
           '<div class="field-warning" id="modal-dup-warning"></div>' +
+          '<label>Жанр (если знаете)<input id="f-genre" type="text" value="' + esc(modal.genre||'') + '" placeholder="например, романтика, фэнтези"></label>' +
           '<label>Заметка<textarea id="f-note" placeholder="Откуда узнала, почему хочу посмотреть...">' + esc(modal.note) + '</textarea></label>' +
           '<label>Тип<div class="type-picker">' + TYPES.map(function(t){
             return '<button type="button" class="type-opt' + (modal.type===t.id?' active':'') + '" data-action="set-type" data-value="' + t.id + '">' + esc(t.label) + '</button>';
@@ -535,6 +538,7 @@
     if(!modal) return;
     var g = function(id){ var el = document.getElementById(id); return el ? el.value : undefined; };
     if(document.getElementById('f-title') !== null) modal.title = g('f-title');
+    if(document.getElementById('f-genre') !== null) modal.genre = g('f-genre');
     if(document.getElementById('f-note') !== null) modal.note = g('f-note');
     if(document.getElementById('f-episode') !== null) modal.episode = g('f-episode');
     if(document.getElementById('f-reason') !== null) modal.dropReason = g('f-reason');
@@ -582,13 +586,13 @@
   }
 
   function openAdd(){
-    modal = {mode:'add', title:'', note:'', type:'kr'};
+    modal = {mode:'add', title:'', note:'', genre:'', type:'kr'};
     fullRender();
   }
   function openEdit(id){
     var e = entries.filter(function(x){ return x.id===id; })[0];
     if(!e) return;
-    modal = {mode:'edit', id:id, section:e.section, title:e.title, note:e.note||'', type:e.type,
+    modal = {mode:'edit', id:id, section:e.section, title:e.title, note:e.note||'', genre:e.genre||'', type:e.type,
       episode:e.episode||'', dropReason:e.dropReason||'', rating:e.rating||'', review:e.review||''};
     fullRender();
   }
@@ -636,14 +640,14 @@
     try{
       if(mode === 'add'){
         var created = await dbInsert({
-          title:title, type:draft.type||'kr', section:'reco', note:(draft.note||'').trim(),
+          title:title, type:draft.type||'kr', section:'reco', note:(draft.note||'').trim(), genre:(draft.genre||'').trim(),
           episode:'', dropReason:'', rating:null, review:''
         });
         entries.unshift(created);
       } else {
         var existing = entries.filter(function(x){ return x.id===id; })[0];
         if(existing){
-          var payload = Object.assign({}, existing, {title:title, type:draft.type, note:(draft.note||'').trim(), updatedAt: nowIso()});
+          var payload = Object.assign({}, existing, {title:title, type:draft.type, note:(draft.note||'').trim(), genre:(draft.genre||'').trim(), updatedAt: nowIso()});
           if(existing.section==='watching' || existing.section==='dropped') payload.episode = (draft.episode||'').trim();
           if(existing.section==='dropped') payload.dropReason = (draft.dropReason||'').trim();
           if(existing.section==='watched'){
