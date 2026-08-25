@@ -212,8 +212,8 @@
   var MONTHS_RU = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
   var NOVELTIES_TAB = {id:'novelties', label:'Новинки'};
   var SECTIONS = [
-    {id:'reco', label:'Рекомендации', empty:'Пока пусто. Нажмите «Добавить», чтобы сохранить первую дораму или фильм — название, заметку и тип.'},
-    {id:'watching', label:'Смотрю сейчас', empty:'Сейчас вы ничего не смотрите. Перенесите что-нибудь из «Рекомендаций» кнопкой «Переместить».'},
+    {id:'reco', label:'Буду смотреть', empty:'Пока пусто. Нажмите «Добавить», чтобы сохранить первую дораму или фильм — название, заметку и тип.'},
+    {id:'watching', label:'Смотрю сейчас', empty:'Сейчас вы ничего не смотрите. Перенесите что-нибудь из «Буду смотреть» кнопкой «Переместить».'},
     {id:'watched', label:'Посмотрела', empty:'Здесь появятся тайтлы с вашей оценкой и комментарием, когда вы что-то досмотрите.'},
     {id:'dropped', label:'Не досмотрела', empty:'Здесь будут отложенные тайтлы — с серией и причиной, если захотите её указать.'}
   ];
@@ -295,7 +295,7 @@
       btn.textContent = 'Добавлено';
     }catch(err){
       btn.disabled = false;
-      btn.textContent = '+ в рекомендации';
+      btn.textContent = '+ буду смотреть';
       showToast('Не удалось добавить: ' + (err && err.message || 'ошибка'));
     }
   }
@@ -393,7 +393,7 @@
         '<div class="ncard-title"><a href="' + esc(n.mdl_url||'#') + '" target="_blank" rel="noopener">' + esc(n.title) + '</a></div>' +
         '<div class="ncard-genres">' + esc(metaLine) + '</div>' +
         synopsis +
-        '<div class="ncard-actions"><button type="button" class="btn-mini" data-action="add-novelty" data-id="' + esc(n.id) + '">+ в рекомендации</button></div>' +
+        '<div class="ncard-actions"><button type="button" class="btn-mini" data-action="add-novelty" data-id="' + esc(n.id) + '">+ буду смотреть</button></div>' +
       '</div></div>';
   }
 
@@ -465,7 +465,7 @@
       if(modal.mode === 'edit' && modal.section === 'watched') extra = fieldRating(modal.rating) + fieldReview(modal.review);
       return '<div class="overlay">' +
         '<div class="modal">' +
-          '<h2>' + (modal.mode==='add' ? 'Новая рекомендация' : 'Изменить запись') + '</h2>' +
+          '<h2>' + (modal.mode==='add' ? 'Буду смотреть' : 'Изменить запись') + '</h2>' +
           '<label>Название<input id="f-title" type="text" value="' + esc(modal.title) + '" placeholder="Название дорамы или фильма"></label>' +
           '<div class="field-warning" id="modal-dup-warning"></div>' +
           '<label>Заметка<textarea id="f-note" placeholder="Откуда узнала, почему хочу посмотреть...">' + esc(modal.note) + '</textarea></label>' +
